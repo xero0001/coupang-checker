@@ -1,8 +1,8 @@
 export const METADATA = {
   common: {
     URL: 'https://titan-tools.vercel.app',
-    TITLE: '쿠팡탑픽 - TOP PICK',
-    DESCRIPTION: '쿠팡탑픽 - TOP PICK',
+    TITLE: '쿠팡체커 - COUPANG CHECKER',
+    DESCRIPTION: '쿠팡체커 - COUPANG CHECKER',
     KAKAO_THUMBNAIL: '/',
     // KAKAO_THUMBNAIL: '',
     KAKAO_IMAGE_WIDTH: '800',

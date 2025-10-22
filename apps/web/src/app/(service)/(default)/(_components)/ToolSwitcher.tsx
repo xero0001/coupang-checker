@@ -31,7 +31,7 @@ import { useRouter } from 'next/navigation'
 
 const toolsMap = {
   TOP_PICK: {
-    name: '쿠팡탑픽',
+    name: '쿠팡체커',
     logo: <Container className="size-4" />,
     path: PATH.TOP_PICK_DASHBOARD,
     color: 'bg-blue-500 text-white',
