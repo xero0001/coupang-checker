@@ -81,7 +81,7 @@ interface NavItem {
 // 대시보드, 쇼핑몰 수집, 상품 수집, 상품 매칭, 상품관리, 설정, 공지사항
 const topPickNavMain: NavItem[] = [
   {
-    title: '아이템 위너 소싱',
+    title: '쿠팡 분석',
     url: PATH.TOP_PICK_ITEM_WINNER_SOURCING,
     icon: BotIcon,
   },
@@ -117,17 +117,17 @@ const topPickNavMain: NavItem[] = [
   //   url: PATH.AGENCY_HANDPICK_SOURCING,
   //   icon: FaceSmileIcon,
   // },
-  {
-    title: '상품 등록',
-    url: PATH.TOP_PICK_PRODUCT_UPLOAD,
-    // icon: FolderOpen,
-    icon: Package,
-  },
-  {
-    title: '설정',
-    url: PATH.TOP_PICK_SETTINGS,
-    icon: Settings,
-  },
+  // {
+  //   title: '상품 등록',
+  //   url: PATH.TOP_PICK_PRODUCT_UPLOAD,
+  //   // icon: FolderOpen,
+  //   icon: Package,
+  // },
+  // {
+  //   title: '설정',
+  //   url: PATH.TOP_PICK_SETTINGS,
+  //   icon: Settings,
+  // },
   // {
   //   title: '공지사항',
   //   url: PATH.AGENCY_NOTICES,

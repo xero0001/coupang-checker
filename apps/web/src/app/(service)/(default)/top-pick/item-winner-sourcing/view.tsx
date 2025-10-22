@@ -2,11 +2,13 @@
 import { useState, useTransition } from 'react'
 import { Input } from '@repo/ui/components/input'
 import { Button } from '@repo/ui/components/button'
+import { Alert, AlertTitle } from '@repo/ui/components/alert'
 import {
   wingSearchViaExtension,
   openOffscreenWindowExt,
   wingProductItemsViaExtension,
   pushToExtension,
+  checkExtensionConnection,
 } from '@/lib/utils/extension'
 import type { WingSearchHttpEnvelope, WingProductSummary } from '@/types/wing'
 import { Star, StarHalf } from 'lucide-react'
@@ -20,6 +22,15 @@ export default function Client({ extensionId }: { extensionId: string }) {
   const [isPending, startTransition] = useTransition()
   const [result, setResult] = useState<WingSearchHttpEnvelope | null>(null)
   const [error, setError] = useState<string>('')
+
+  const checkConnection = async () => {
+    const result = await checkExtensionConnection({ extensionId })
+    if (result.status === 'success') {
+      alert('✅ 확장프로그램이 정상적으로 연결되었습니다!')
+    } else {
+      alert(`❌ 확장프로그램 연결 실패: ${result.message}`)
+    }
+  }
 
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -56,8 +67,7 @@ export default function Client({ extensionId }: { extensionId: string }) {
     })
   }
 
-  const filtered =
-    result?.data?.result?.filter(p => (p.itemCountOfProduct ?? 0) >= MIN_ITEM_COUNT_OF_PRODUCT).slice(0, 30) ?? []
+  const filtered = result?.data?.result ?? []
 
   function renderStars(rating: number | null | undefined, ratingCount: number | null | undefined) {
     if (!rating) return null
@@ -80,7 +90,17 @@ export default function Client({ extensionId }: { extensionId: string }) {
   return (
     <div className="w-full">
       <div className="mx-auto w-full max-w-4xl">
-        <form className="flex w-full items-center gap-3" onSubmit={onSubmit}>
+        <Alert>
+          <AlertTitle>*쿠팡윙 로그인 후에 검색 가능합니다.</AlertTitle>
+        </Alert>
+
+        {/* <div className="mt-5 flex w-full items-center gap-3">
+          <Button type="button" variant="outline" onClick={checkConnection} className="whitespace-nowrap">
+            확장프로그램 연결 확인
+          </Button>
+        </div> */}
+
+        <form className="mt-3 flex w-full items-center gap-3" onSubmit={onSubmit}>
           <Input
             placeholder="키워드를 입력하세요"
             className="flex-1"
@@ -110,6 +130,9 @@ export default function Client({ extensionId }: { extensionId: string }) {
                   />
                   <div className="flex flex-1 flex-col gap-1">
                     <h3 className="font-semibold">{product.productName}</h3>
+                    <h3 className="text-titan-red text-lg font-bold">
+                      판매량(최근 28일): {product.salesLast28d?.toLocaleString() ?? '-'}
+                    </h3>
                     <p className="text-muted-foreground text-sm">상품ID: {product.productId}</p>
                     {product.itemName && <p className="text-sm text-blue-500">위너 아이템명: {product.itemName}</p>}
                     {product.itemId && <p className="text-sm text-blue-500">위너 아이템ID: {product.itemId}</p>}
@@ -121,7 +144,7 @@ export default function Client({ extensionId }: { extensionId: string }) {
                     <div className="mt-1">{renderStars(product.rating, product.ratingCount)}</div>
                     <p className="text-sm">경쟁상품수: {product.itemCountOfProduct?.toLocaleString() ?? '-'}</p>
                     <p className="text-sm">조회수(최근 28일): {product.pvLast28Day?.toLocaleString() ?? '-'}</p>
-                    <p className="text-sm">판매량(최근 28일): {product.salesLast28d?.toLocaleString() ?? '-'}</p>
+
                     <p className="text-sm">배송정보: {product.deliveryMethod ?? '-'}</p>
                   </div>
                   <div className="flex flex-col gap-2">
@@ -129,24 +152,6 @@ export default function Client({ extensionId }: { extensionId: string }) {
                       <a href={productUrl} target="_blank" rel="noopener noreferrer">
                         상품 보기
                       </a>
-                    </Button>
-                    <Button
-                      size="sm"
-                      onClick={async () => {
-                        const uploadUrl = 'https://wing.coupang.com/tenants/seller-web/vendor-inventory/formV2'
-                        window.open(uploadUrl, '_blank', 'noopener,noreferrer')
-                        await new Promise(r => setTimeout(r, 1500))
-                        await wingProductItemsViaExtension({
-                          extensionId,
-                          productId: product.productId,
-                          itemId: product.itemId,
-                          categoryId: product.categoryId,
-                          targetTabUrl: uploadUrl,
-                          productName: product.productName,
-                          vendorItemId: product.vendorItemId,
-                        })
-                      }}>
-                      업로드하기
                     </Button>
                   </div>
                 </div>

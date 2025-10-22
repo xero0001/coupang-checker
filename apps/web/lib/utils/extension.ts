@@ -10,6 +10,46 @@ export type PushToExtensionResult = {
   data: any
 }
 
+export async function checkExtensionConnection({
+  extensionId,
+}: {
+  extensionId: string
+}): Promise<{ status: 'success' | 'error'; message?: string }> {
+  return new Promise(resolve => {
+    try {
+      console.log('🔍 확장프로그램 연결 상태 확인 중...', extensionId)
+
+      if (typeof chrome === 'undefined' || !chrome.runtime?.sendMessage) {
+        console.log('❌ Chrome runtime API 사용 불가')
+        resolve({ status: 'error', message: 'Chrome runtime API를 사용할 수 없습니다.' })
+        return
+      }
+
+      // 간단한 PING 메시지로 연결 테스트
+      chrome.runtime.sendMessage(extensionId, { type: 'PING' }, response => {
+        const lastError = chrome.runtime.lastError
+
+        if (lastError) {
+          console.log('❌ 확장프로그램 연결 실패:', lastError.message)
+          resolve({ status: 'error', message: lastError.message })
+          return
+        }
+
+        if (response && response.ok) {
+          console.log('✅ 확장프로그램 연결 성공')
+          resolve({ status: 'success', message: '확장프로그램이 정상적으로 연결되었습니다.' })
+        } else {
+          console.log('❌ 확장프로그램 응답 없음')
+          resolve({ status: 'error', message: '확장프로그램에서 응답을 받지 못했습니다.' })
+        }
+      })
+    } catch (error) {
+      console.log('❌ 연결 확인 중 오류:', error)
+      resolve({ status: 'error', message: `연결 확인 중 오류가 발생했습니다: ${error}` })
+    }
+  })
+}
+
 export async function pushToExtension({
   extensionId,
   payload,
@@ -21,14 +61,25 @@ export async function pushToExtension({
     try {
       // Guard: chrome runtime API is not available on normal web pages
       if (typeof chrome === 'undefined' || !chrome.runtime?.sendMessage) {
+        console.log('❌ Chrome runtime API 사용 불가')
         resolve({ status: 'error', data: null })
         return
       }
+
+      console.log('📤 확장프로그램에 메시지 전송:', payload)
       chrome.runtime.sendMessage(extensionId, payload, (res: any) => {
-        resolve(res)
+        const lastError = chrome.runtime.lastError
+        if (lastError) {
+          console.log('❌ 확장프로그램 메시지 전송 실패:', lastError.message)
+          resolve({ status: 'error', data: { error: lastError.message } })
+          return
+        }
+        console.log('📥 확장프로그램 응답:', res)
+        resolve(res || { status: 'error', data: null })
       })
-    } catch {
-      resolve({ status: 'error', data: null })
+    } catch (error) {
+      console.log('❌ pushToExtension 오류:', error)
+      resolve({ status: 'error', data: { error: String(error) } })
     }
   })
 }

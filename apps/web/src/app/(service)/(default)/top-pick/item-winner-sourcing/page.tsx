@@ -6,7 +6,7 @@ export default async function ItemWinnerSourcingPage() {
   const extensionId = await getExtensionId()
   return (
     <div className="w-full">
-      <PageTitle title="아이템 위너 소싱" />
+      <PageTitle title="쿠팡 분석" />
       <Client extensionId={extensionId ?? ''} />
     </div>
   )
